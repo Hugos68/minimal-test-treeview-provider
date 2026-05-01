@@ -1,9 +1,8 @@
 <script lang="ts">
-    import {FileIcon, FolderIcon, LoaderIcon} from '@lucide/svelte';
+    import { FileIcon, FolderIcon, LoaderIcon } from '@lucide/svelte';
     import {
         TreeView,
         createTreeViewCollection,
-        type TreeViewRootProps,
         useTreeView
     } from '@skeletonlabs/skeleton-svelte';
 
@@ -18,7 +17,6 @@
         createTreeViewCollection<Node>({
             nodeToValue: (node) => node.id,
             nodeToString: (node) => node.name,
-
             rootNode: {
                 id: 'root',
                 name: '',
@@ -33,6 +31,9 @@
             },
         }),
     );
+
+
+    
     const db: Record<string, Node[]> = {
         'id_1': [
             {
@@ -50,21 +51,21 @@
             }
         ]
     }
-    const loadChildren: TreeViewRootProps['loadChildren'] = async ({valuePath, node, signal}) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        return db[node.id] ?? [];
-    };
 
-    const onLoadChildrenComplete: TreeViewRootProps['onLoadChildrenComplete'] = (details) => {
-        collection = details.collection;
-    };
-    let id = $props.id();
-    let treeView = useTreeView({
+
+    const id = $props.id();
+
+    const treeView = useTreeView(() => ({
         id: id,
         collection: collection,
-        loadChildren: loadChildren,
-        onLoadChildrenComplete: onLoadChildrenComplete,
-    })
+        loadChildren: async (event) => {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            return db[event.node.id] ?? [];
+        },
+        onLoadChildrenComplete: (details) => {
+            collection = details.collection;
+        },
+    }));
 </script>
 
 <TreeView.Provider value={treeView}>
